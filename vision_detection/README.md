@@ -18,6 +18,11 @@ colcon build --symlink-install
 source ~/ros2_ws/install/setup.bash
 ```
 
+## Custom Messages & Bonus
+
+- `BBox.msg` defines `x`, `y`, `w`, `h` (`float64`) and an estimated `geometry_msgs/Pose pose` (bonus 3D position and orientation).
+- `BBoxArray.msg` defines `BBox[] boxes` published on `/raw_detection`.
+
 ## Run
 
 Terminal 1 (Image Publisher - Webcam):

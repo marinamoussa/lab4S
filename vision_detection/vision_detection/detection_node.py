@@ -1,6 +1,7 @@
 import os
 import cv2
 from cv_bridge import CvBridge
+from geometry_msgs.msg import Pose
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image
@@ -28,6 +29,24 @@ def find_cascade_xml():
     return ''
 
 
+def estimate_pose(x: int, y: int, w: int, h: int, frame_w: int, frame_h: int) -> Pose:
+    pose = Pose()
+    # Approximate depth z (meters) from bounding box height assuming ~0.22 m face height
+    focal_px = max(float(frame_w), 1.0)
+    face_h_m = 0.22
+    z_m = (face_h_m * focal_px) / max(float(h), 1.0)
+    cx = (x + w * 0.5) - (frame_w * 0.5)
+    cy = (frame_h * 0.5) - (y + h * 0.5)
+    pose.position.x = (cx * z_m) / focal_px
+    pose.position.y = (cy * z_m) / focal_px
+    pose.position.z = z_m
+    pose.orientation.x = 0.0
+    pose.orientation.y = 0.0
+    pose.orientation.z = 0.0
+    pose.orientation.w = 1.0
+    return pose
+
+
 class DetectionNode(Node):
 
     def __init__(self):
@@ -51,6 +70,7 @@ class DetectionNode(Node):
 
     def image_callback(self, msg: Image):
         frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+        frame_h, frame_w = frame.shape[:2]
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         faces = self.face_cascade.detectMultiScale(
             gray,
@@ -66,6 +86,7 @@ class DetectionNode(Node):
             bbox.y = float(y)
             bbox.w = float(w)
             bbox.h = float(h)
+            bbox.pose = estimate_pose(int(x), int(y), int(w), int(h), frame_w, frame_h)
             bbox_array_msg.boxes.append(bbox)
 
             cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)

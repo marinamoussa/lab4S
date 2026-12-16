@@ -1,8 +1,11 @@
 # ROS 2 Lab 4: Face Detection with Image Topics & Custom Messages
 
-## Build
+## Clone & Build
 
 ```bash
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+git clone https://github.com/marinamoussa/lab4S.git .
 cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
@@ -15,7 +18,7 @@ Terminal 1 (Image Publisher):
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
-ros2 run vision_detection image_publisher --ros-args -p source:="0"
+ros2 run vision_detection image_publisher --ros-args -p source:="'0'"
 ```
 
 Terminal 2 (Detection Node):

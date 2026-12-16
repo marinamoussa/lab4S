@@ -1,5 +1,11 @@
 # ROS 2 Lab 4: Face Detection with Image Topics & Custom Messages
 
+## Prerequisites (ROS 2 Jazzy)
+
+```bash
+sudo apt update && sudo apt install -y python3-opencv ros-jazzy-cv-bridge ros-jazzy-rqt-image-view
+```
+
 ## Clone & Build
 
 ```bash
@@ -14,11 +20,16 @@ source ~/ros2_ws/install/setup.bash
 
 ## Run
 
-Terminal 1 (Image Publisher):
+Terminal 1 (Image Publisher - Webcam):
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
 ros2 run vision_detection image_publisher --ros-args -p source:="'0'"
+```
+
+Optional video file instead of webcam:
+```bash
+ros2 run vision_detection image_publisher --ros-args -p source:="/path/to/face.mp4"
 ```
 
 Terminal 2 (Detection Node):
@@ -44,4 +55,6 @@ ros2 topic echo /raw_detection
 
 ## Results
 
-Screenshots or a short demo video are stored in `media/`.
+Sample detection output in `rqt_image_view`:
+
+![Detection Result](vision_detection/media/detection_result.png)
